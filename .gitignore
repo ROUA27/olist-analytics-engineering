@@ -1,0 +1,8 @@
+.venv/
+target/
+dbt_packages/
+logs/
+exports/
+*.duckdb
+*.duckdb.wal
+data/*.csv
