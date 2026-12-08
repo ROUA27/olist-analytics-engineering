@@ -1,0 +1,66 @@
+models:
+  - name: int_order_items_enriched
+    description: "Une ligne par article d'une commande, avec sa catégorie en anglais."
+    columns:
+      - name: category
+        data_tests:
+          - not_null
+
+  - name: int_order_payments_pivoted
+    description: "Une ligne par commande : un montant par mode de paiement."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_orders_enriched
+    description: "Une ligne par commande, avec le client unique, le délai et le retard."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+      - name: is_late
+        description: "Vrai si la commande est livrée après le jour promis au client."
+
+  - name: int_geolocation_dedup
+    description: "Une ligne par code postal (coordonnées moyennes)."
+    columns:
+      - name: zip_code_prefix
+        data_tests:
+          - unique
+          - not_null
+
+unit_tests:
+  - name: commande_en_retard
+    model: int_orders_enriched
+    given:
+      - input: ref('stg_olist__orders')
+        rows:
+          - {order_id: o1, customer_id: c1,
+             delivered_at: '2018-01-20',
+             estimated_delivery_at: '2018-01-15'}
+      - input: ref('stg_olist__customers')
+        rows: [{customer_id: c1}]
+    expect:
+      rows: [{order_id: o1, is_late: true}]
+
+  # Cas limite : livrée l'après-midi du jour promis. La date promise est stockée
+  # à minuit ; comparer des horodatages la marquerait « en retard » à tort.
+  # Sur les vraies données, 1 292 commandes sont dans ce cas.
+  - name: livree_le_jour_promis
+    model: int_orders_enriched
+    given:
+      - input: ref('stg_olist__orders')
+        rows:
+          - {order_id: o2, customer_id: c1,
+             delivered_at: '2018-01-15 14:30:00',
+             estimated_delivery_at: '2018-01-15 00:00:00'}
+      - input: ref('stg_olist__customers')
+        rows: [{customer_id: c1}]
+    expect:
+      rows: [{order_id: o2, is_late: false}]

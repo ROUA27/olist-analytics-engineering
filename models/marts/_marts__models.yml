@@ -1,0 +1,92 @@
+models:
+  - name: fct_orders
+    description: >
+      Une ligne par commande, tous statuts confondus. Montants en reais (BRL).
+      Filtrer order_status = 'delivered' pour le chiffre d'affaires réalisé.
+    columns:
+      - name: order_id
+        description: "Identifiant de la commande."
+        data_tests:
+          - unique
+          - not_null
+      - name: is_late
+        description: "Vrai si livrée après le jour promis au client."
+      - name: items_amount
+        description: "Somme des prix des articles, hors frais de port."
+        data_tests:
+          # 775 commandes n'ont aucun article (presque toutes annulées ou indisponibles)
+          - not_null:
+              config:
+                severity: warn
+      - name: paid_total
+        description: "Somme des paiements de la commande."
+
+  - name: fct_order_items
+    description: "Une ligne par article d'une commande. Montants en reais (BRL)."
+    columns:
+      - name: order_item_key
+        description: "Clé technique : order_id + order_item_id."
+        data_tests:
+          - unique
+          - not_null
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+      - name: customer_unique_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_unique_id
+
+  - name: dim_customers
+    description: "Une ligne par client unique (customer_unique_id)."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_unique_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+      - name: state
+        data_type: varchar
+      - name: first_order_at
+        data_type: timestamp
+      - name: nb_orders
+        data_type: bigint
+
+  - name: dim_products
+    description: "Une ligne par produit, catégorie en anglais."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_sellers
+    description: "Une ligne par vendeur, avec ses coordonnées approximatives."
+    columns:
+      - name: seller_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_dates
+    description: "Une ligne par jour, de 2016 à 2018."
+    columns:
+      - name: date_day
+        data_tests:
+          - unique
+          - not_null

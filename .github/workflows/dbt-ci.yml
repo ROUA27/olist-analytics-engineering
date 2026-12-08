@@ -1,0 +1,15 @@
+name: dbt-ci
+on: pull_request
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      # La CI tourne sur l'échantillon versionné (2 000 commandes)
+      - run: cp data_sample/*.csv data/
+      - run: python scripts/load_raw.py
+      - run: dbt deps && dbt build

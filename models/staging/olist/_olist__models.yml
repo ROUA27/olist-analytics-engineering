@@ -1,0 +1,114 @@
+models:
+  - name: stg_olist__orders
+    description: "Une ligne par commande, tous statuts confondus."
+    columns:
+      - name: order_id
+        description: "Identifiant unique de la commande."
+        data_tests:
+          - unique
+          - not_null
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['delivered', 'shipped', 'canceled', 'unavailable',
+                         'invoiced', 'processing', 'created', 'approved']
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_olist__customers')
+                field: customer_id
+
+  - name: stg_olist__customers
+    description: >
+      Une ligne par commande (!) : customer_id change à chaque commande.
+      Le client réel est customer_unique_id (96 096 clients pour 99 441 commandes).
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+
+  - name: stg_olist__order_items
+    description: "Une ligne par article d'une commande ; clé : order_id + order_item_id."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_olist__products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_olist__sellers')
+                field: seller_id
+
+  - name: stg_olist__order_payments
+    description: "Une ligne par paiement ; une commande peut en avoir plusieurs (2 961 commandes)."
+    columns:
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_olist__orders')
+                field: order_id
+      - name: payment_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'boleto', 'voucher', 'debit_card', 'not_defined']
+
+  - name: stg_olist__order_reviews
+    description: >
+      Une ligne par avis et par commande. review_id n'est pas unique :
+      789 identifiants sont partagés entre plusieurs commandes ; la paire
+      (review_id, order_id) l'est. 547 commandes ont plusieurs avis.
+    columns:
+      - name: review_id
+        data_tests:
+          # Piège n° 3 : échec attendu, gardé en avertissement pour la démonstration
+          - unique:
+              config:
+                severity: warn
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+  - name: stg_olist__products
+    description: "Une ligne par produit ; 610 produits n'ont pas de catégorie."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_olist__sellers
+    description: "Une ligne par vendeur."
+    columns:
+      - name: seller_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_olist__geolocation
+    description: "Plusieurs lignes par code postal : voir int_geolocation_dedup."
+    columns:
+      - name: zip_code_prefix
+        data_tests:
+          - not_null

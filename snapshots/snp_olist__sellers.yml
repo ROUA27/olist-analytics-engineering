@@ -1,0 +1,7 @@
+snapshots:
+  - name: snp_olist__sellers
+    relation: source('olist', 'sellers')
+    config:
+      unique_key: seller_id
+      strategy: check
+      check_cols: all

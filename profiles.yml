@@ -4,4 +4,10 @@ olist:
     dev:
       type: duckdb
       path: olist.duckdb
+      schema: dev        # en équipe : dev_<prénom>
+      threads: 4
+    prod:
+      type: duckdb
+      path: olist.duckdb
+      schema: prod
       threads: 4
