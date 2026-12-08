@@ -1,0 +1,12 @@
+exposures:
+  - name: tableau_de_bord_ventes
+    type: dashboard
+    maturity: medium
+    url: https://lookerstudio.google.com/   # remplacer par le lien du tableau de bord
+    description: "Suivi du CA et des délais de livraison"
+    depends_on:
+      - ref('fct_orders')
+      - ref('dim_customers')
+    owner:
+      name: Équipe data
+      email: data@exemple.fr

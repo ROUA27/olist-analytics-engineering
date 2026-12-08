@@ -2,7 +2,7 @@
 target/
 dbt_packages/
 logs/
-exports/
+exports/*.csv
 *.duckdb
 *.duckdb.wal
 data/*.csv
