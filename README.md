@@ -62,6 +62,25 @@ Trois tests sont en `warn`, avec une explication dans le YAML :
 - `assert_payments_match_items` (249 commandes dont le paiement s'écarte de plus d'1 real) ;
 - `items_amount` non nul dans `fct_orders` (775 commandes sans article).
 
+Et un bug volontairement présent dans `jour3-debut` : la règle de retard
+`delivered_at > estimated_delivery_at` compare des horodatages alors que la date
+promise est stockée à minuit. 1 292 commandes livrées le jour promis sont marquées
+en retard à tort (7 826 retards au lieu de 6 534). Le test unitaire
+`livree_le_jour_promis` le révèle ; la correction est dans `jour4-debut`.
+
+## Résultats de référence (jeu complet)
+
+| Table | Lignes |
+|---|---|
+| fct_orders | 99 441 |
+| fct_order_items | 112 650 |
+| dim_customers | 96 096 |
+| dim_products | 32 951 |
+| dim_sellers | 3 095 |
+| dim_dates | 1 096 |
+
+Les corrigés des exercices du jour 1, avec leurs résultats, sont dans `exercices/`.
+
 ## Données
 
 Jeu de données « Brazilian E-Commerce Public Dataset by Olist », publié par Olist
