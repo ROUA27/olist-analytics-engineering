@@ -94,7 +94,8 @@ def main() -> int:
     if dbt is None:
         sys.exit("Commande dbt introuvable : activez l'environnement virtuel.")
 
-    scenarios = sorted(p for d in args.scenarios for p in pathlib.Path(d).glob("*.sql"))
+    scenarios = sorted((p for d in args.scenarios for p in pathlib.Path(d).glob("*.sql")),
+                       key=lambda p: p.stem)
     if args.only:
         prefixes = [p.strip() for p in args.only.split(",") if p.strip()]
         scenarios = [s for s in scenarios if any(s.stem.startswith(p) for p in prefixes)]
@@ -128,7 +129,8 @@ def main() -> int:
     print("|---|---|---|---|")
     for nom, desc, erreur, noeuds in lignes:
         resultat = "DÉTECTÉ" if erreur else "non détecté"
-        detail = ", ".join(noeuds[:3]) + (f" (+{len(noeuds) - 3})" if len(noeuds) > 3 else "")
+        noms = [n if len(n) <= 50 else n[:49] + "…" for n in noeuds[:3]]
+        detail = ", ".join(noms) + (f" (+{len(noeuds) - 3})" if len(noeuds) > 3 else "")
         print(f"| {nom} | {desc} | {resultat} | {detail} |")
     detectes = sum(1 for _, _, e, _ in lignes if e)
     print(f"\n{detectes} / {len(lignes)} scénarios détectés "
