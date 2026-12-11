@@ -1,0 +1,21 @@
+# Exemple traité en cours. scripts/verifier_coherence.py compare les trois
+# points mois par mois : ils doivent donner exactement la même valeur.
+nom: ca_livre
+fiche: docs/indicateurs/ca_livre.md
+
+points:
+  # 1. Requête directe sur le mart, comme le ferait un analyste
+  sql: |
+    select date_trunc('month', purchased_at) as mois,
+           sum(revenue_delivered) as valeur
+    from dev.fct_orders
+    group by 1
+
+  # 2. Couche sémantique : mf query --metrics revenue_delivered --group-by metric_time__month
+  metrique:
+    nom: revenue_delivered
+    group_by: metric_time__month
+
+  # 3. Export lu par le tableau de bord
+  csv:
+    fichier: exports/ca_livre_mensuel.csv

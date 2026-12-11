@@ -26,7 +26,13 @@ select
     items.items_amount,
     items.freight_amount,
     payments.paid_total,
-    payments.max_installments
+    payments.max_installments,
+    -- Règle du CA livré, écrite une seule fois. La métrique, l'export et les
+    -- requêtes la lisent sans la réécrire (docs/indicateurs/ca_livre.md).
+    case
+        when orders.order_status = 'delivered' then coalesce(items.items_amount, 0)
+        else 0
+    end as revenue_delivered
 from orders
 left join items using (order_id)
 left join payments using (order_id)

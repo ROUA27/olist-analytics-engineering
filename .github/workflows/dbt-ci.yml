@@ -15,3 +15,5 @@ jobs:
       - run: dbt deps && dbt build
       # Les tests attrapent-ils les scénarios publics du kit de corruption ?
       - run: python scripts/verifier_detection.py
+      # Chaque indicateur donne-t-il la même valeur aux trois points de consommation ?
+      - run: python scripts/verifier_coherence.py

@@ -2,7 +2,7 @@ models:
   - name: fct_orders
     description: >
       Une ligne par commande, tous statuts confondus. Montants en reais (BRL).
-      Filtrer order_status = 'delivered' pour le chiffre d'affaires réalisé.
+      Le chiffre d'affaires réalisé se lit dans revenue_delivered.
     columns:
       - name: order_id
         description: "Identifiant de la commande."
@@ -20,6 +20,13 @@ models:
                 severity: warn
       - name: paid_total
         description: "Somme des paiements de la commande."
+      - name: revenue_delivered
+        description: >
+          CA livré : montant des articles (hors port) si la commande est livrée,
+          0 sinon. Seul endroit où vit la règle de l'indicateur ca_livre
+          (fiche docs/indicateurs/ca_livre.md).
+        data_tests:
+          - not_null
 
   - name: fct_order_items
     description: "Une ligne par article d'une commande. Montants en reais (BRL)."

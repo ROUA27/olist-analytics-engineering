@@ -10,3 +10,16 @@ exposures:
     owner:
       name: Équipe data
       email: data@exemple.fr
+
+  - name: tableau_ca_livre
+    label: "Tableau de bord : CA livré"
+    type: dashboard
+    maturity: medium
+    url: https://lookerstudio.google.com/   # remplacer par le lien du tableau de bord
+    description: "CA des commandes livrées par mois. Fiche : docs/indicateurs/ca_livre.md"
+    depends_on:
+      - ref('export_ca_livre_mensuel')
+      - metric('revenue_delivered')
+    owner:
+      name: Équipe data
+      email: data@exemple.fr

@@ -13,7 +13,7 @@ pip install -r requirements.txt
 dbt --version
 ```
 
-Versions testées : dbt-core 1.12.8, dbt-duckdb 1.11.1, DuckDB 2.0.1.
+Versions testées : dbt-core 1.12.8, dbt-duckdb 1.11.1, DuckDB 2.0.1, dbt-metricflow 0.16.0.
 
 ## Charger les données
 
@@ -33,9 +33,9 @@ Le script crée `olist.duckdb` et y charge les tables brutes dans le schéma `ra
 |---|---|---|
 | `jour2-debut` | Données chargées, exercices du jour 1, squelette dbt | Démarrer le jour 2 |
 | `jour2-apres-midi` | Sources et 8 modèles staging | Rattraper après le TP 2a |
-| `jour3-debut` | Seed, macro, modèles intermediate | Démarrer le jour 3 |
-| `jour4-debut` | Tests, marts, contrat, snapshot, CI | Démarrer le jour 4 et le projet final |
-| `main` | Tout, plus couche sémantique, exposure et export | Corrigé complet |
+| `jour3-debut` | Seed, macro, modèles intermediate, kit de corruption | Démarrer le jour 3 |
+| `jour4-debut` | Tests (dont réconciliation), marts, contrat, snapshot, CI, outils du projet final | Démarrer le jour 4 et le projet final |
+| `main` | Tout, plus l'indicateur `ca_livre` de bout en bout : métrique, export, exposure, fiche | Corrigé complet |
 
 ```bash
 git switch jour3-debut     # repartir d'un point de reprise
@@ -53,6 +53,19 @@ dbt docs generate && dbt docs serve
 
 `dbt deps` télécharge depuis hub.getdbt.com et github.com : vérifier que le réseau
 de l'école les autorise.
+
+## Vérifier un indicateur
+
+Les trois critères d'évaluation du module, chacun avec sa commande :
+
+| Critère | Commande |
+|---|---|
+| La généalogie de chaque indicateur est traçable | `dbt ls -s +exposure:<nom>` et la fiche `docs/indicateurs/<nom>.md` |
+| Les tests détectent une incohérence | `python scripts/verifier_detection.py` (kit de corruption) |
+| Un indicateur donne la même valeur partout | `python scripts/verifier_coherence.py` (SQL, `mf query`, export) |
+
+Consignes du projet final et liste des indicateurs : `docs/indicateurs/README.md`.
+Exemple complet : `docs/indicateurs/ca_livre.md` et `indicateurs/ca_livre.yml`.
 
 ## Ce qui échoue exprès sur les vraies données
 

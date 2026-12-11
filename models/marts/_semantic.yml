@@ -16,15 +16,18 @@ semantic_models:
       - { name: customer_state, type: categorical }
     measures:
       - { name: revenue, agg: sum, expr: items_amount }
+      - { name: revenue_delivered, agg: sum, expr: revenue_delivered }
       - { name: orders_count, agg: count, expr: order_id }
 
 metrics:
+  # La règle (commandes livrées, articles hors port) vit dans la colonne
+  # fct_orders.revenue_delivered : la métrique l'additionne sans la réécrire.
   - name: revenue_delivered
     label: "CA des commandes livrées (articles, hors port)"
+    description: "Fiche : docs/indicateurs/ca_livre.md"
     type: simple
     type_params:
-      measure: revenue
-    filter: "{{ Dimension('order__order_status') }} = 'delivered'"
+      measure: revenue_delivered
 
   - name: orders_count
     label: "Nombre de commandes"
