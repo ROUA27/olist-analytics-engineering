@@ -13,3 +13,5 @@ jobs:
       - run: cp data_sample/*.csv data/
       - run: python scripts/load_raw.py
       - run: dbt deps && dbt build
+      # Les tests attrapent-ils les scénarios publics du kit de corruption ?
+      - run: python scripts/verifier_detection.py

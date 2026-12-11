@@ -1,0 +1,25 @@
+# Modèle : copiez ce fichier en indicateurs/<nom_technique>.yml.
+# scripts/verifier_coherence.py compare les trois points ligne par ligne.
+# Convention : la dernière colonne est la valeur, les précédentes sont les axes,
+# dans le même ordre que group_by.
+nom: mon_indicateur
+fiche: docs/indicateurs/mon_indicateur.md
+
+points:
+  # 1. Requête directe sur le mart, comme le ferait un analyste.
+  #    Schéma « dev » : celui de la cible de développement (profiles.yml).
+  sql: |
+    select date_trunc('month', purchased_at) as mois,
+           sum(ma_colonne) as valeur
+    from dev.fct_orders
+    group by 1
+
+  # 2. Couche sémantique : équivaut à
+  #    mf query --metrics ma_metrique --group-by metric_time__month
+  metrique:
+    nom: ma_metrique
+    group_by: metric_time__month
+
+  # 3. Export lu par le tableau de bord (modèle dans models/exports/).
+  csv:
+    fichier: exports/mon_indicateur.csv
